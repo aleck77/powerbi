@@ -1,0 +1,6 @@
+Age = DATEDIFF(Customers[BirthDate],NOW(),YEAR)
+
+Age = DATEDIFF([BirthDate], NOW(), YEAR)
+
+Age Group = SWITCH(TRUE(),
+
