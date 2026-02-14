@@ -4,3 +4,22 @@ Age = DATEDIFF([BirthDate], NOW(), YEAR)
 
 Age Group = SWITCH(TRUE(),
 
+Age Group = SWITCH(
+    TRUE(),
+    [Age] < 18, "до 18",
+    [Age] < 30, "от 18 до 30",
+    [Age] < 45, "от 30 до 45",
+    [Age] < 55, "от 45 до 55",
+    "55+"
+)
+
+Age group sort = SWITCH(
+    TRUE(),
+    [Age] < 18, 1,
+    [Age] < 30, 2,
+    [Age] < 45, 3,
+    [Age] < 55, 4,
+    5 // это для группы "55+"
+)
+
+Test_sales = sum(Orders[Sales])
