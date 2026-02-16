@@ -1,3 +1,4 @@
+Вычисляемые столбцы
 Age = DATEDIFF(Customers[BirthDate],NOW(),YEAR)
 
 Age = DATEDIFF([BirthDate], NOW(), YEAR)
@@ -22,4 +23,24 @@ Age group sort = SWITCH(
     5 // это для группы "55+"
 )
 
+Return_Flag = IF(RELATED(Returns[Returned]), "1", "0")
+
+Return_Flag = SWITCH(RELATED(Returns[Returned]), 1, 1, 0)
+
+Меры
 Test_sales = sum(Orders[Sales])
+S_Profit = CALCULATE(SUM(Orders[Profit]), Orders[Return_Flag] = "0")
+S_Sales = CALCULATE(SUM(Orders[Sales]), Orders[Return_Flag] = "0")
+CNTD_Orders_1 = CALCULATE(DISTINCTCOUNT(Orders[Order ID]), Orders[Return_Flag]="0")
+
+AVG_Check = DIVIDE([S_Sales], [CNTD_Orders])
+ROS = DIVIDE([S_Profit], [S_Sales])
+
+Profit_Furniture = CALCULATE([S_Profit], Products[Category] = "Furniture")
+Profit_Office Supplies = CALCULATE([S_Profit], Products[Category] = "Office Supplies")
+Profit_Technology = CALCULATE([S_Profit], Products[Category] = "Technology")
+
+Test_sales = sum(Orders[Sales])
+S_Profit = CALCULATE(SUM(Orders[Profit]), Orders[Return_Flag] = "0")
+S_Sales = CALCULATE(SUM(Orders[Sales]), Orders[Return_Flag] = "0")
+CNTD_Orders_1 = CALCULATE(DISTINCTCOUNT(Orders[Order ID]), Orders[Return_Flag]="0")
