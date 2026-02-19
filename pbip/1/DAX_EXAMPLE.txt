@@ -1,12 +1,14 @@
-Вычисляемые столбцы
-Age = DATEDIFF(Customers[BirthDate],NOW(),YEAR)
+#Вычисляемые столбцы
 
-Age = DATEDIFF([BirthDate], NOW(), YEAR)
+Age =
+DATEDIFF ( Customers[BirthDate], NOW (), YEAR )
 
-Age Group = SWITCH(TRUE(),
+Age =
+DATEDIFF ( [BirthDate], NOW (), YEAR )
 
-Age Group = SWITCH(
-    TRUE(),
+Age Group =
+SWITCH (
+    TRUE (),
     [Age] < 18, "до 18",
     [Age] < 30, "от 18 до 30",
     [Age] < 45, "от 30 до 45",
@@ -14,8 +16,9 @@ Age Group = SWITCH(
     "55+"
 )
 
-Age group sort = SWITCH(
-    TRUE(),
+Age group sort =
+SWITCH (
+    TRUE (),
     [Age] < 18, 1,
     [Age] < 30, 2,
     [Age] < 45, 3,
@@ -23,24 +26,121 @@ Age group sort = SWITCH(
     5 // это для группы "55+"
 )
 
-Return_Flag = IF(RELATED(Returns[Returned]), "1", "0")
+Return_Flag =
+IF ( RELATED ( Returns[Returned] ), "1", "0" )
 
-Return_Flag = SWITCH(RELATED(Returns[Returned]), 1, 1, 0)
+Return_Flag =
+SWITCH ( RELATED ( Returns[Returned] ), 1, 1, 0 )
 
 Меры
-Test_sales = sum(Orders[Sales])
-S_Profit = CALCULATE(SUM(Orders[Profit]), Orders[Return_Flag] = "0")
-S_Sales = CALCULATE(SUM(Orders[Sales]), Orders[Return_Flag] = "0")
-CNTD_Orders_1 = CALCULATE(DISTINCTCOUNT(Orders[Order ID]), Orders[Return_Flag]="0")
+Test_sales =
+SUM ( Orders[Sales] )
 
-AVG_Check = DIVIDE([S_Sales], [CNTD_Orders])
-ROS = DIVIDE([S_Profit], [S_Sales])
+S_Profit =
+CALCULATE ( SUM ( Orders[Profit] ), Orders[Return_Flag] = "0" )
 
-Profit_Furniture = CALCULATE([S_Profit], Products[Category] = "Furniture")
-Profit_Office Supplies = CALCULATE([S_Profit], Products[Category] = "Office Supplies")
-Profit_Technology = CALCULATE([S_Profit], Products[Category] = "Technology")
+S_Sales =
+CALCULATE ( SUM ( Orders[Sales] ), Orders[Return_Flag] = "0" )
 
-Test_sales = sum(Orders[Sales])
-S_Profit = CALCULATE(SUM(Orders[Profit]), Orders[Return_Flag] = "0")
-S_Sales = CALCULATE(SUM(Orders[Sales]), Orders[Return_Flag] = "0")
-CNTD_Orders_1 = CALCULATE(DISTINCTCOUNT(Orders[Order ID]), Orders[Return_Flag]="0")
+CNTD_Orders_1 =
+CALCULATE ( DISTINCTCOUNT ( Orders[Order ID] ), Orders[Return_Flag] = "0" )
+
+AVG_Check =
+DIVIDE ( [S_Sales], [CNTD_Orders] )
+
+ROS =
+DIVIDE ( [S_Profit], [S_Sales] )
+
+Profit_Furniture =
+CALCULATE ( [S_Profit], Products[Category] = "Furniture" )
+
+Profit_Office Supplies =
+CALCULATE ( [S_Profit], Products[Category] = "Office Supplies" )
+
+Profit_Technology =
+CALCULATE ( [S_Profit], Products[Category] = "Technology" )
+
+Test_sales =
+SUM ( Orders[Sales] )
+
+S_Profit =
+CALCULATE ( SUM ( Orders[Profit] ), Orders[Return_Flag] = "0" )
+
+S_Sales =
+CALCULATE ( SUM ( Orders[Sales] ), Orders[Return_Flag] = "0" )
+
+CNTD_Orders_1 =
+CALCULATE ( DISTINCTCOUNT ( Orders[Order ID] ), Orders[Return_Flag] = "0" )
+
+AVG_S_Discount =
+AVERAGEX ( Orders, Orders[Sales] * ( 1 - Orders[Discount] ) )
+
+Profit Prev Year =
+CALCULATE ( [S_Profit], PREVIOUSYEAR ( 'calendar'[Date] ) )
+
+Profit YoY =
+DIVIDE ( ( [S_Profit] - [Profit Prev Year] ), [Profit Prev Year] )
+
+Profit_YoY =
+DIVIDE ( [S_Profit], [Profit_SPLY] ) - 1
+
+CNTD orders delivered =
+CALCULATE (
+    [CNTD_Orders],
+    USERELATIONSHIP ( 'calendar'[Date], Orders[Ship Date] )
+)
+
+Distinct_market =
+CONCATENATEX (
+    DISTINCT ( Locations[Market] ),
+    Locations[Market],
+    UNICHAR ( 10 )
+)
+
+#Календари
+
+calendar =
+ADDCOLUMNS (
+    CALENDAR ( MIN ( 'Orders'[Order Date] ), MAX ( 'Orders'[Ship Date] ) ),
+    "Year", YEAR ( [Date] ),
+    "Month_mmm", FORMAT ( [Date], "MMM", "en-GB" ),
+    "Month Num", MONTH ( [Date] ),
+    "Month sort", FORMAT ( [Date], "YYYYMM" ),
+    "Month", FORMAT ( [Date], "MMMM", "en-GB" ),
+    "Day", FORMAT ( [Date], "DD.MM.YYYY", "en-GB" ),
+    "Week",
+        FORMAT (
+            MAX ( DATE ( YEAR ( [Date] ), 1, 1 ), [Date] - WEEKDAY ( [Date], 3 ) ),
+            "DD.MMM",
+            "en-GB"
+        ) & "-"
+            & FORMAT (
+                MIN ( DATE ( YEAR ( [Date] ), 12, 31 ), [Date] + 7 - WEEKDAY ( [Date], 2 ) ),
+                "DD.MMM",
+                "en-GB"
+            ),
+    "Month Year", FORMAT ( [Date], "MMMM YYYY", "en-GB" ),
+    "Day of Week", FORMAT ( [Date], "DDDD", "en-GB" ),
+    "Week Num", WEEKNUM ( [Date], 2 ),
+    "Week sort",
+        IF (
+            LEN ( WEEKNUM ( [Date], 2 ) ) = 1,
+            FORMAT ( YEAR ( [Date] ), "" ) & "0" & FORMAT ( WEEKNUM ( [Date], 2 ), "" ),
+            FORMAT ( YEAR ( [Date] ), "" ) & "" & FORMAT ( WEEKNUM ( [Date], 2 ), "" )
+        ),
+    "Day sort", FORMAT ( [Date], "YYYYMMDD" )
+)
+
+#Таблицы
+
+x_Orders by 45-55 age =
+CALCULATETABLE ( Orders, Customers[Age Group] = "от 45 до 55" )
+
+x_Table info 30-45 Test =
+SUMMARIZECOLUMNS (
+    Customers[Customer Name],
+    Customers[Customer ID],
+    CALCULATETABLE ( Orders, Customers[Age Group] = "от 30 до 45" ),
+    "Orders_CNT", DISTINCTCOUNT ( 'Orders'[Order ID] ),
+    "Total Profit", SUM ( Orders[Profit] )
+)
