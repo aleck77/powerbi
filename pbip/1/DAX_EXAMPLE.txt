@@ -158,3 +158,17 @@ SUMMARIZECOLUMNS (
     "Orders_CNT", DISTINCTCOUNT ( 'Orders'[Order ID] ),
     "Total Profit", SUM ( Orders[Profit] )
 )
+
+x_Big Orders = FILTER(Orders, Orders[Quantity] > 10 && Orders[Sales] > 1000)
+
+x_Table info = SUMMARIZECOLUMNS (
+        Customers[Customer Name],
+        Customers[Customer ID],
+        CALCULATETABLE (Orders, Orders[Return_Flag]="0"),
+        "Orders_CNT", DISTINCTCOUNT ('Orders'[Order ID]),
+        "Total Profit", SUM(Orders[Profit])
+)
+
+x_Top10_Customers 35_45 = TOPN(
+    10, 'x_Table info 30-45 Test', 'x_Table info 30-45 Test'[Orders_CNT], DESC, 'x_Table info 30-45 Test'[Customer ID], ASC 
+)
