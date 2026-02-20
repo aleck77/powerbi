@@ -72,11 +72,18 @@ CALCULATE ( SUM ( Orders[Sales] ), Orders[Return_Flag] = "0" )
 CNTD_Orders_1 =
 CALCULATE ( DISTINCTCOUNT ( Orders[Order ID] ), Orders[Return_Flag] = "0" )
 
+CNTD_Orders = 
+CALCULATE ( DISTINCTCOUNT ( Orders[Order ID] ), Orders[Return_Flag] = "0")
+
 AVG_S_Discount =
 AVERAGEX ( Orders, Orders[Sales] * ( 1 - Orders[Discount] ) )
 
 Profit Prev Year =
 CALCULATE ( [S_Profit], PREVIOUSYEAR ( 'calendar'[Date] ) )
+
+Profit SPLY = 
+CALCULATE (
+    SUM(Orders[Profit]), Orders[Return_Flag] = "0", SAMEPERIODLASTYEAR('calendar'[Date]))
 
 Profit YoY =
 DIVIDE ( ( [S_Profit] - [Profit Prev Year] ), [Profit Prev Year] )
@@ -89,6 +96,13 @@ CALCULATE (
     [CNTD_Orders],
     USERELATIONSHIP ( 'calendar'[Date], Orders[Ship Date] )
 )
+
+AVG Delivered Sales =
+CALCULATE (
+    [AVG_Check],
+    USERELATIONSHIP ( 'calendar'[Date], Orders[Ship Date] )
+)
+
 
 Distinct_market =
 CONCATENATEX (
