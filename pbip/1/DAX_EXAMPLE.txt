@@ -51,6 +51,17 @@ DIVIDE ( [S_Sales], [CNTD_Orders] )
 ROS =
 DIVIDE ( [S_Profit], [S_Sales] )
 
+ROS SPLY = 
+CALCULATE ( [ROS], SAMEPERIODLASTYEAR ( 'Calendar'[Date] ) )
+
+ROS YoY = 
+DIVIDE( 
+    [ROS] - [ROS SPLY], 
+    ABS([ROS SPLY]) 
+)
+
+ROS YoY = DIVIDE ( [ROS], [ROS SPLY] ) - 1
+
 Profit_Furniture =
 CALCULATE ( [S_Profit], Products[Category] = "Furniture" )
 
@@ -90,6 +101,10 @@ DIVIDE ( ( [S_Profit] - [Profit Prev Year] ), [Profit Prev Year] )
 
 Profit_YoY =
 DIVIDE ( [S_Profit], [Profit_SPLY] ) - 1
+
+# Для значений которые могут быть отрицательными нужно использовать ABS
+Profit YoY = 
+DIVIDE( ( [S_Profit]-[Profit Prev Year] ), ABS( [Profit Prev Year] ) )
 
 CNTD orders delivered =
 CALCULATE (
@@ -170,5 +185,47 @@ x_Table info = SUMMARIZECOLUMNS (
 )
 
 x_Top10_Customers 35_45 = TOPN(
-    10, 'x_Table info 30-45 Test', 'x_Table info 30-45 Test'[Orders_CNT], DESC, 'x_Table info 30-45 Test'[Customer ID], ASC 
+    10, 
+    'x_Table info 30-45 Test', 
+    'x_Table info 30-45 Test'[Orders_CNT], DESC, 
+    'x_Table info 30-45 Test'[Customer ID], ASC 
 )
+
+# для форматирования столбчатой диаграммы
+Profit Difference = [S_Profit] - [Profit SPLY]
+
+# вспомагательная менра возвращает выбранне пользователем поле
+Selected_Sub_category = SELECTEDVALUE(Products[Sub-Category])
+
+hasone_test = HASONEVALUE(Products[Sub-Category])
+
+Smart_Titel = IF(HASONEVALUE(Products[Sub-Category]),
+            "Profit by: "&[Selected_Sub_category]&" "&ROUND([Profit_YoY]*100,1)&"%",
+            "Profit by Sub-Category"
+)
+
+Smart Arrow = SWITCH(TRUE(),
+    HASONEVALUE( Products[Sub-Category] ) && [Profit YoY]>=0, UNICHAR(9650),
+    HASONEVALUE( Products[Sub-Category] ) && [Profit YoY]<0,UNICHAR(9660),
+    " "
+)
+
+For Switcher = { 
+    ("Profit",1),
+    ("Sales", 2), 
+    ("Orders",3) 
+}
+
+Switcher = SWITCH(
+    SELECTEDVALUE(x_switcher[ID]),
+    1,[S_Profit],
+    2,[S_Sales],
+    3,[CNTD_Orders],
+    [S_Profit]
+)
+
+Better Check = IF([Column] = BLANK(), "Empty",
+"Not Empty")
+
+Better Check = IF(ISBLANK(Column), "Empty", "Not
+Empty")
