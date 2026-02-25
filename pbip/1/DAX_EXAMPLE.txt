@@ -224,27 +224,32 @@ Switcher = SWITCH(
     [S_Profit]
 )
 
-Better Check = IF([Column] = BLANK(), "Empty",
-"Not Empty")
+Better Check =
+IF ( [Column] = BLANK (), "Empty", "Not Empty" )
 
-Better Check = IF(ISBLANK(Column), "Empty", "Not
-Empty")
+Better Check =
+IF ( ISBLANK ( [Column] ), "Empty", "Not Empty" )
 
+x_TopNValues =
+GENERATESERIES ( 1, 10, 1 )
+
+Test_rank_x =
+RANKX ( Products, [S_Sales] )
+
+test_rank_x =
+RANKX ( ALLSELECTED ( Products[Product Name] ), [S_Sales] )
 
 Top Products by Sales = 
-VAR n_value = SELECTEDVALUE(x_TopNValues[Value], 5)
-RETURN 
-IF(RANKX(ALLSELECTED(Products[Product Name]), [S_Sales]) <= n_value, 
-[S_Sales], BLANK()
-)
+VAR n_value =
+    SELECTEDVALUE ( x_TopNValues[Value], 5 )
+RETURN
+    IF (
+        RANKX ( ALLSELECTED ( Products[Product Name] ), [S_Sales] ) <= n_value,
+        [S_Sales],
+        BLANK ()
+    )
 
-test_rank_x = RANKX(ALLSELECTED(Products[Product Name]), [S_Sales])
-
-Test_rank_x = RANKX(Products,[S_Sales])
-
-x_TopNValues = GENERATESERIES(1, 10, 1)
-
-Average Profit per sub_category = 
+Average Profit per sub_category =
 AVERAGEX (
     SUMMARIZECOLUMNS ( Products[Sub-Category], Orders, "total_profit", [S_Profit] ),
     [total_profit]
