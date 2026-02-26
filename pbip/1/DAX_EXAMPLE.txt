@@ -210,17 +210,44 @@ Smart Arrow = SWITCH(TRUE(),
     " "
 )
 
+Selected_Metrik = SELECTEDVALUE(x_switcher[Name])
+
+Smart_Title_Metrik = 
+IF(HASONEVALUE ( x_switcher[Name] ),
+    [Selected_Metrik]&" by Category",
+    "Profit by Category" )
+
 For Switcher = { 
     ("Profit",1),
     ("Sales", 2), 
     ("Orders",3) 
 }
 
+Dynamic Title1 = 
+IF (
+    HASONEVALUE ( x_Switcher[Flow] ),
+    "Динамика показателя: "
+        & SELECTEDVALUE ( x_Switcher[Flow], "In Flow" )
+)
+
 Выбор метрики = {
     ("Inflow", NAMEOF('_measure'[Inflow]), 0),
     ("Outflow", NAMEOF('_measure'[Outflow]), 1),
     ("Net Flow", NAMEOF('_measure'[Net Flow]), 2)
 }
+
+For Switcher = { 
+    ("Inflow",1),
+    ("Outflow", 2), 
+    ("Net Flow",3) 
+}
+
+x_Switcher = { 
+    ("Inflow",1),
+    ("Outflow", 2), 
+    ("Net Flow",3) 
+}
+
 Switcher = SWITCH(
     SELECTEDVALUE(x_switcher[ID]),
     0,[Inflow],
