@@ -216,6 +216,19 @@ For Switcher = {
     ("Orders",3) 
 }
 
+Выбор метрики = {
+    ("Inflow", NAMEOF('_measure'[Inflow]), 0),
+    ("Outflow", NAMEOF('_measure'[Outflow]), 1),
+    ("Net Flow", NAMEOF('_measure'[Net Flow]), 2)
+}
+Switcher = SWITCH(
+    SELECTEDVALUE(x_switcher[ID]),
+    0,[Inflow],
+    1,[Outflow],
+    2,[Net Flow],
+    [S_Profit]
+)
+
 Switcher = SWITCH(
     SELECTEDVALUE(x_switcher[ID]),
     1,[S_Profit],
@@ -223,6 +236,32 @@ Switcher = SWITCH(
     3,[CNTD_Orders],
     [S_Profit]
 )
+
+Smart_Title_Metrik = 
+IF(HASONEVALUE ( x_switcher[Name] ),
+    [Selected_Metrik]&" by Category",
+    "Profit by Category" 
+)
+
+Dynamic Title1 = IF(HASONEVALUE ( 'Выбор метрики'[Выбор метрики] ),
+    "Динамика показателя: " & SELECTEDVALUE ( 
+    'Выбор метрики'[Выбор метрики], "All Flow") 
+)
+
+Dynamic Title = 
+"Динамика показателя: " & SELECTEDVALUE ( 
+    'Выбор метрики'[Выбор метрики], "Net Flow")
+
+Dynamic Title = 
+VAR SelectedCount = COUNTROWS(VALUES('Выбор метрики'[Выбор метрики]))
+VAR TotalCount = COUNTROWS(ALL('Выбор метрики'[Выбор метрики]))
+RETURN
+IF (
+    SelectedCount = TotalCount || SelectedCount = 0, 
+    "Обзор всех денежных потоков", 
+    "Анализ показателя: " & SELECTEDVALUE('Выбор метрики'[Выбор метрики])
+)
+
 
 Better Check =
 IF ( [Column] = BLANK (), "Empty", "Not Empty" )
