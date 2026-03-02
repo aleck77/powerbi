@@ -1,0 +1,111 @@
+1280 * 658
+Freight = SUM(order_items[freight_value])
+
+### Sales
+Active Customers = 
+CALCULATE(
+    DISTINCTCOUNT(customers[customer_id]),
+    orders[order_status] = "delivered"
+)
+
+AVG Check = DIVIDE([Sales], DISTINCTCOUNT(orders[order_id]), 0)
+Conversion = 
+DIVIDE(
+    [Sales_CNT],
+    [Leads],
+    0
+)
+
+Pipeline Value = 
+CALCULATE(
+    [Sales],
+    orders[order_status] <> "delivered",
+    orders[order_status] <> "canceled",
+    orders[order_status] <> "unavailable")
+Price = SUM(order_items[price])
+
+Revenue = 
+CALCULATE(
+    [Sales], orders[order_status] = "delivered")
+Sales = [Price]+[Freight]
+
+Sales = [Price]+[Freight]
+
+Sales_ = 
+SUM(order_items[price]) + SUM(order_items[freight_value])
+
+Sales_CNT = 
+CALCULATE(
+    DISTINCTCOUNT(orders[order_id]),
+    orders[order_status] = "delivered"
+)
+
+### Calendar
+calendar = 
+ADDCOLUMNS (
+    CALENDAR ( MIN ( 'orders'[order_purchase_timestamp] ), MAX ( 'orders'[order_delivered_customer_date] ) ),
+    "Year", YEAR ( [Date] ),
+    "Month_mmm", FORMAT ( [Date], "MMM", "en-GB" ),
+    "Month Num", MONTH ( [Date] ),
+    "Month sort", FORMAT ( [Date], "YYYYMM" ),
+    "Month", FORMAT ( [Date], "MMMM", "en-GB" ),
+    "Day", FORMAT ( [Date], "DD.MM.YYYY", "en-GB" ),
+    "Week",
+        FORMAT (
+            MAX ( DATE ( YEAR ( [Date] ), 1, 1 ), [Date] - WEEKDAY ( [Date], 3 ) ),
+            "DD.MMM",
+            "en-GB"
+        ) & "-"
+            & FORMAT (
+                MIN ( DATE ( YEAR ( [Date] ), 12, 31 ), [Date] + 7 - WEEKDAY ( [Date], 2 ) ),
+                "DD.MMM",
+                "en-GB"
+            ),
+    "Month Year", FORMAT ( [Date], "MMMM YYYY", "en-GB" ),
+    "Day of Week", FORMAT ( [Date], "DDDD", "en-GB" ),
+    "Week Num", WEEKNUM ( [Date], 2 ),
+    "Week sort",
+        IF (
+            LEN ( WEEKNUM ( [Date], 2 ) ) = 1,
+            FORMAT ( YEAR ( [Date] ), "" ) & "0" & FORMAT ( WEEKNUM ( [Date], 2 ), "" ),
+            FORMAT ( YEAR ( [Date] ), "" ) & "" & FORMAT ( WEEKNUM ( [Date], 2 ), "" )
+        ),
+    "Day sort", FORMAT ( [Date], "YYYYMMDD" )
+)
+
+### Вычисляемый столбец для ProductCategory
+Category = 
+SWITCH(
+    TRUE(),
+    products[pr_sub_cat_name_en] IN {
+        "Furni", "Housewares", "Bed Bath Table", "Furniture Decor","Home Comfort 2", "Home Confort","Home Appliances","Home Appliances 2","Home Construction"
+    }, "Home & Living",
+    
+    products[pr_sub_cat_name_en] IN {
+        "Computers Accessories", "Electronics", "Telephony", "Tablets Printing Image", "Console Game", "Computers", "Consoles Games"
+    }, "Electronics",
+    
+    products[pr_sub_cat_name_en] IN {
+        "Sports Leisure", "Toys", "Musical Instruments","Baby"
+    }, "Sports & Leisure",
+    
+    products[pr_sub_cat_name_en] IN {
+        "Health Beauty", "Perfumery"
+    }, "Health & Beauty",
+    
+    products[pr_sub_cat_name_en] IN {
+        "Fashion Bags Accessories", "Fashion Shoes", "Fashion Underwear Beach", "Fashio Male Clothing", "Fashion Sport", "Fashio Female Clothing","Fashion Male Clothing"
+    }, "Fashion",
+    
+    products[pr_sub_cat_name_en] IN {
+        "Books General Interest", "Stationery"
+    }, "Books & Office",
+    products[pr_sub_cat_name_en] IN {
+        "Auto", "Stationery"
+    }, "Auto",
+    products[pr_sub_cat_name_en] IN {
+        "Garden Tools", "Stationery"
+    }, "Garden",
+    
+    "Favorites"
+)
