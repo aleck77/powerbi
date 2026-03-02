@@ -1,4 +1,18 @@
-1280 * 658
+AVG Full Cycle Time (Days) = 
+AVERAGEX(
+    CALCULATETABLE(
+        Orders,
+        Orders[order_status] = "delivered",
+        USERELATIONSHIP(Calendar[Date], Orders[order_delivered_customer_d])
+    ),
+    DATEDIFF(
+        Orders[order_purchase_datestamp],
+        Orders[order_delivered_customer_d],
+        DAY
+    )
+)
+
+### разрешение Дима 1280 * 658
 Freight = SUM(order_items[freight_value])
 
 ### Sales
