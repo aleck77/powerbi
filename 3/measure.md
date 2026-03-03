@@ -1,3 +1,7 @@
+Color Theme
+#3257A8
+#EB8267
+
 AVG Full Cycle Time (Days) = 
 AVERAGEX(
     CALCULATETABLE(
@@ -123,3 +127,63 @@ SWITCH(
     
     "Favorites"
 )
+
+### Сравнениее
+Revenue SPLY = 
+CALCULATE(
+    [Revenue],
+    SAMEPERIODLASTYEAR(Calendar[Date])
+)
+
+Revenue YoY = [Revenue] - [Revenue SPLY]
+
+Revenue YoY % = 
+DIVIDE(
+    [Revenue YoY],
+    [Revenue SPLY],
+    0
+)
+
+Revenue YoY % =
+DIVIDE (
+    [Revenue] - CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( Calendar[Date] ) ),
+    CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( Calendar[Date] ) ),
+    0
+)
+
+Revenu Prev Year = CALCULATE([Revenue], PREVIOUSYEAR('Calendar'[Date]))
+
+
+
+On Time Item Rate = 
+VAR DeliveredItems = 
+    CALCULATE(
+        COUNTROWS(Order_items),
+        NOT ISBLANK(Orders[order_delivered_customer_date]),
+        CROSSFILTER(Order_items[order_id], Orders[order_id], Both)
+    )
+VAR OnTimeItems = 
+    CALCULATE(
+        COUNTROWS(Order_items),
+        NOT ISBLANK(Orders[order_delivered_customer_date]),
+        Orders[order_delivered_customer_date] <= Orders[order_estimated_delivery_date],
+        CROSSFILTER(Order_items[order_id], Orders[order_id], Both)
+    )
+RETURN
+    DIVIDE(OnTimeItems, DeliveredItems, 0)
+
+Avg Delivery Days (by Item) = 
+AVERAGEX(
+    CALCULATETABLE(
+        Order_items,
+        NOT ISBLANK(Orders[order_purchase_timestamp]),
+        NOT ISBLANK(Orders[order_delivered_customer_date]),
+        CROSSFILTER(Order_items[order_id], Orders[order_id], Both)
+    ),
+    DATEDIFF(
+        Orders[order_purchase_timestamp],
+        Orders[order_delivered_customer_date],
+        DAY
+    )
+)
+
