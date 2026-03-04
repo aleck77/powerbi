@@ -187,3 +187,33 @@ AVERAGEX(
     )
 )
 
+### Вычисляемый для весовой категории
+Volume Category = 
+VAR VolumeCM3 = Products[product_length_cm] * Products[product_height_cm] * Products[product_width_cm]
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(VolumeCM3), "1. Small (up to 5L)",
+    VolumeCM3 <= 5000, "1. Small (up to 5L)",
+    VolumeCM3 <= 15000, "2. Medium (5L - 15L)",
+    VolumeCM3 <= 40000, "3. Large (15L - 40L)",
+    "4. Extra Large (> 40L)"                        
+)
+
+Weight Category = 
+VAR WeightG = Products[product_weight_g]
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(WeightG), "1. Light",
+    WeightG <= 500, "1. Light",
+    WeightG <= 2000, "2. Medium",
+    WeightG <= 10000, "3. Heavy",
+    "4. Extra Heavy"
+)
+
+
+Light up to 0.5kg
+Medium 0.5 - 2kg
+Heavy 2 - 10kg
+Extra Heavy > 10kg
