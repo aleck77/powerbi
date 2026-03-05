@@ -217,3 +217,118 @@ Light up to 0.5kg
 Medium 0.5 - 2kg
 Heavy 2 - 10kg
 Extra Heavy > 10kg
+
+Delivery Delay Days = 
+AVERAGEX(
+    CALCULATETABLE(
+        'Order_items',
+        NOT ISBLANK('Orders'[order_delivered_customer_date]),
+        CROSSFILTER('Order_items'[order_id], 'Orders'[order_id], Both)
+    ),
+    DATEDIFF(
+        RELATED('Orders'[order_estimated_delivery_date]),
+        RELATED('Orders'[order_delivered_customer_date]),
+        DAY
+    )
+)
+
+
+
+
+
+Late Delivery Rate =
+DIVIDE(
+CALCULATE (COUNT('Orders' [order_id]), 'Orders' [order delivered_customer_date] > 'Orders' [order_estimated_delivery_date]),
+COUNT('Orders' [order_id])
+)
+
+54K 4,09 99,71 % 14,79 %
+Sentiment Trend over Time Average Score by Price Segment
+◆Negative Neutral Positive Negative Neutral Positive
+10
+state CNT
+Reviews 5K 4,76 4,75 4,76
+5,5K 4,7K 4,9K
+5,5K 5,5K 5,3K
+5,1K 5,1K
+Total 3,00 3,00 3,00
+Navigation 1,1k 1,4K 1,6K
+1,23 1,21 1,18
+OK 0
+Jan Feb Mar Apr May Jun Jul Aug Sep Oct Budget Standard Premium
+Sales Month_mmm Price Segment
+Product Category Total Reviews CNT AVG Review Score Late Delivery Impact on Customer Score
+Logistics + Automotive 2458 4,3
+4,11
+Business & Industry 1823 4,23 .
+Construction & Tools 3096 4,12
+Electronics & Appliances 9496 4,01 Score
+4,1
+Payments Fashion & Accessories 4907 4,09
+Food & Drinks 680 4,26
+4,0
+Health & Beauty 6858 4,20
+Home & Furniture 12636 4.02
+3.9
+Feedback Kids & Baby 3086 4.07 0,05 0.06 0,07 0.08 0,09
+Total 53854 4,09 Late Delivery Rate
+
+Late Delivery Rate = 
+    DIVIDE(
+        CALCULATE (COUNT(Orders [order_id]), Orders[order_delivered_customer_date] > Orders [order_estimated_delivery_date]),
+        COUNT(Orders [order_id])
+)
+
+Late Delivery Rate = 
+VAR LateOrders = 
+    CALCULATE (
+        COUNT('Orders'[order_id]), 
+        'Orders'[order_delivered_customer_date] > 'Orders'[order_estimated_delivery_date],
+        CROSSFILTER(Order_items[order_id], Orders[order_id], Both)
+    )
+VAR TotalOrders = 
+    CALCULATE (
+        COUNT('Orders'[order_id]),
+        NOT ISBLANK('Orders'[order_delivered_customer_date]), -- Считаем только доставленные
+        CROSSFILTER(Order_items[order_id], Orders[order_id], Both)
+    )
+RETURN 
+    DIVIDE(**LateOrders, TotalOrders, 0)
+
+Зависимость доставки вовремя и веса заказа 4 градациях:
+
+Reviews Count = 
+CALCULATE(
+    COUNT(Order_reviews[review_score]),
+    CROSSFILTER(Order_items[order_id], Orders[order_id], Both)
+)
+
+Promoters = CALCULATE([Reviews Count], Order_reviews[review_score] = 5)
+Neutrals = CALCULATE([Reviews Count], Order_reviews[review_score] = 4)
+Detractors = CALCULATE([Reviews Count], Order_reviews[review_score] <= 3)
+
+NPS = 
+VAR Total = [Reviews Count]
+VAR P_Pct = DIVIDE([Promoters], Total)
+VAR D_Pct = DIVIDE([Detractors], Total)
+RETURN
+    (P_Pct - D_Pct) * 100
+
+NPS Color = 
+VAR Score = [NPS]
+RETURN
+    SWITCH(
+        TRUE(),
+        ISBLANK(Score), "#D3D3D3", -- Серый
+        Score < 0, "#E60000",          -- Ярко-красный
+        Score < 30, "#FFCC00",         -- Желтый
+        Score < 70, "#99CC00",         -- Салатовый
+        "#008000"                          -- Темно-зеленый
+    )
+
+% Promoters = DIVIDE([Promoters], [Reviews Count])
+% Neutrals = DIVIDE([Neutrals], [Reviews Count])
+% Detractors = DIVIDE([Detractors], [Reviews Count])
+
+
+
