@@ -315,15 +315,15 @@ RETURN
     (P_Pct - D_Pct) * 100
 
 NPS Color = 
-VAR Score = [NPS]
+VAR Score = [Score Rate]
 RETURN
     SWITCH(
         TRUE(),
         ISBLANK(Score), "#D3D3D3", -- Серый
-        Score < 0, "#E60000",          -- Ярко-красный
-        Score < 30, "#FFCC00",         -- Желтый
-        Score < 70, "#99CC00",         -- Салатовый
-        "#008000"                          -- Темно-зеленый
+        Score < 0, "#FF6A6E",          -- Ярко-красный
+        Score < 0.3, "#FFC241",         -- Желтый
+        Score < 0.7, "#37A794",         -- Салатовый
+        "#1AAB40"                          -- Темно-зеленый
     )
 
 % Promoters = DIVIDE([Promoters], [Reviews Count])
